@@ -1,0 +1,9 @@
+// New original procedural rhythm and cues for this rolling arcade workflow.
+let ctx,master,music,fx,mode=0,duck=false,beat=0;
+const stepSeq=[0,7,3,10,5,12,8,14,2,9,4,11,7,15,10,5],base=[45,50,48,55];
+function note(m,len=.16,v=.08,type="triangle",gain=fx,delay=0){if(!ctx||!gain)return;let t=ctx.currentTime+delay,o=ctx.createOscillator(),a=ctx.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(v,t+.01);a.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(a);a.connect(gain);o.start(t);o.stop(t+len+.01)}
+function play(){if(mode||!ctx)return;let r=base[Math.floor(beat/8)%base.length];note(r+12+stepSeq[beat%16],.20,.06,"triangle",music);if(beat%4===0)note(r,.24,.07,"sine",music);beat++}
+export function audioStart(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();music=ctx.createGain();fx=ctx.createGain();master.gain.value=.72;music.connect(master);fx.connect(master);master.connect(ctx.destination);setInterval(play,240);audioMode(mode)}catch{}}if(ctx?.state==="suspended")ctx.resume().catch(()=>{})}
+export function audioMode(m){mode=m;if(ctx){music.gain.value=mode?0:duck?.06:.23;fx.gain.value=mode===2?0:duck?.08:.72}}
+export function audioDuck(v){duck=v;audioMode(mode)}
+export function cue(k){if(mode===2)return;switch(k){case"coin":note(81,.12,.1);break;case"seal":note(63,.15,.12);note(75,.2,.1,"triangle",fx,.1);break;case"checkpoint":note(62,.17,.1);note(69,.2,.1,"triangle",fx,.12);break;case"power":note(54,.22,.12);note(78,.3,.12,"triangle",fx,.13);break;case"fall":case"bump":note(32,.22,.16,"sawtooth");break;case"win":[62,67,74,79].forEach((n,i)=>note(n,.32,.10,"triangle",fx,i*.09));break;case"lost":case"timeout":note(40,.3,.12);note(31,.4,.09,"triangle",fx,.25);break}}
