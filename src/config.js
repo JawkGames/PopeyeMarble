@@ -1,4 +1,4 @@
-export const VERSION="1.0.1",APP_ID="com.jawk.popeyemarble";
+export const VERSION="1.0.2",APP_ID="com.jawk.popeyemarble";
 export const ADS={"android":{"app":"ca-app-pub-7983529419004158~2849091700","interstitial":"ca-app-pub-7983529419004158/2427942386","rewarded":"ca-app-pub-7983529419004158/8153389279","rewardedInterstitial":"ca-app-pub-7983529419004158/8989481304"},"ios":{"app":"ca-app-pub-7983529419004158~5199922872","interstitial":"ca-app-pub-7983529419004158/6043753767","rewarded":"ca-app-pub-7983529419004158/2424072950","rewardedInterstitial":"ca-app-pub-7983529419004158/6648735917"}};
 export const AD_RULES={gap:110,quiet:60,freeStages:2};
 export const OUTFITS=[
