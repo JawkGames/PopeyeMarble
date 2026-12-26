@@ -94,3 +94,4 @@ article nav{margin:.45em 0 .05em}article strong,article b{font-weight:inherit}
 .jawk-native #jawk-fullscreen{display:none!important}
 @media (min-aspect-ratio:1/1){:root{--u:min(.55vh,5px)}#controls{left:calc(50% - 45vh);right:calc(50% - 45vh)}}
 @media (max-aspect-ratio:1/2){#dock{bottom:max(5.5vh,var(--bottom))}.locker{bottom:max(3.3vh,var(--bottom))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
