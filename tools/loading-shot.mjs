@@ -1,4 +1,4 @@
-// Portrait in-game shot for the loading screen (web/assets/loading.webp). Runs in CI (.github/workflows/shot.yml).
+// Portrait in-game shot for the loading screen (web/assets/loading.webp). Runs in CI (.github/workflows/shot.yml), result on the "shot" branch.
 import {openBrowser,wait} from "./browser.mjs";const b=await openBrowser(2.5),{page,errors}=b;
 try{await page.goto(b.url);await wait(page,()=>window.__QA?.state==="home");
  await page.evaluate(()=>{window.__QA.freeze(false);window.__QA.start(3)});await wait(page,()=>window.__QA.run.time>.05);

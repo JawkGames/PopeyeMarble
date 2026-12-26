@@ -4,7 +4,7 @@ on:
   push:
     paths: ['tools/loading-shot.mjs']
 permissions:
-  contents: read
+  contents: write
 jobs:
   shot:
     runs-on: ubuntu-24.04
@@ -20,7 +20,8 @@ jobs:
       - run: node tools/loading-shot.mjs
         env:
           CHROME_PATH: .pw/chromium_headless_shell-1194/chrome-linux/headless_shell
-      - uses: actions/upload-artifact@v4
-        with:
-          name: loading-shot
-          path: store/loading.png
+      - name: Push the shot to the "shot" branch
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan shot; git rm -rq --cached .; git add -f store/loading.png
+          git commit -qm "loading shot"; git push -f origin shot
