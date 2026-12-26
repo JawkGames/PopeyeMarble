@@ -7,3 +7,13 @@
 
 #pad svg{width:34px;height:34px;display:block;margin:auto;filter:drop-shadow(0 2px 1px #17324788)}
 #controls{align-items:flex-end;bottom:max(24px,calc(env(safe-area-inset-bottom) + 16px))}#joystick{pointer-events:auto;width:128px;height:128px;position:relative;touch-action:none;border-radius:50%;border:1px solid #f7edc6ab;background:radial-gradient(circle,#174762a8,#a0d2cf4a);box-shadow:inset 0 0 10px #d9f7f785,0 4px #10283d76}#stick{position:absolute;top:50%;left:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:linear-gradient(145deg,#ffe2a0,#bd743d);border:2px solid #ffe5a4;box-shadow:0 4px #6841299c;pointer-events:none}#actions{display:flex;flex-direction:column;gap:9px;pointer-events:none}#brake{pointer-events:auto;width:84px;height:53px;border-radius:15px!important;display:grid;place-items:center;background:linear-gradient(#bad2d89c,#47677cad)!important;color:#fff2d3;font-size:12px;letter-spacing:.12em}#brake:active{background:#b1eddb}.stage.boss{border-color:#f4ae68}
+
+/* Jawk Games: existing cover, progress-driven colour reveal, browser-only fullscreen. */
+#jawk-loading-cover{position:relative;width:min(88vw,430px);aspect-ratio:16/9;margin:0 auto;overflow:hidden;border:1px solid #fff2c799;border-radius:18px;background:#182d3d;--load:0%}
+#jawk-loading-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#jawk-loading-cover .mono{filter:grayscale(1)}#jawk-loading-cover .colour{clip-path:inset(0 calc(100% - var(--load)) 0 0)}
+#jawk-fullscreen{position:fixed;z-index:8;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:44px;height:44px;border-radius:12px;border:1px solid #e7e8d3a8;background:linear-gradient(#527e84,#173d54);color:#fff3d8;font-size:28px;line-height:1;box-shadow:0 3px 8px #102b435c;touch-action:manipulation}
+#jawk-fullscreen[aria-pressed="true"]{background:linear-gradient(#527e84,#28745c)}
+#jawk-fullscreen:focus-visible{outline:2px solid #fff8ad;outline-offset:2px}
+.jawk-native #jawk-fullscreen{display:none!important}
+.jawk-language-list{display:grid;gap:9px}.jawk-language-list button{min-height:44px}

@@ -34,4 +34,14 @@ public class MainActivity extends BridgeActivity {
         c.hide(WindowInsetsCompat.Type.systemBars());
         c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
     }
+
+    @Override public void onPause() {
+        if (getBridge() != null) getBridge().triggerWindowJSEvent("jawk-app-inactive");
+        super.onPause();
+    }
+    @Override public void onResume() {
+        super.onResume();
+        if (getBridge() != null) getBridge().triggerWindowJSEvent("jawk-app-active");
+        tamEkran();
+    }
 }
