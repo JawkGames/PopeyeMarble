@@ -3,6 +3,7 @@ import { T } from "./core.js";
 import { clay } from "./clay.js";
 import { head, model, skinned } from "./models.js";
 import { OUTFITS } from "../config.js";
+import { rideFoot } from "./ride-gait.js";
 import { sin, cos, abs, max, min, clamp, PI, TAU, smooth, mix } from "../sim/util.js";
 
 const E = new T.Euler(), QT = new T.Quaternion(), HEAD = { s: 0.45, p: [0.012, -0.262, 0.085] };
@@ -46,6 +47,21 @@ export class Hero {
     this.phase += dt * (3.6 + v * 1.75); const p = this.phase, S = sin(p), Co = cos(p);
     this.set("hips"); this.set("spine"); this.set("chest"); this.set("neck"); this.set("head");
     switch (st) {
+      case "ride": {
+        const w = h.rideWeight, a = h.ridePhase, sway = sin(a) * w;
+        lift = -0.018 - 0.042 * w;
+        for (const side of ["L", "R"]) {
+          const f = rideFoot(a, w, h.ballRadius, h.riderScale, lift, side);
+          this.set("leg" + side, f.hip); this.set("shin" + side, f.knee); this.set("foot" + side, f.foot);
+        }
+        // Broad, restrained counter-swing keeps the arms balanced over the cargo ball.
+        this.arm("L", -0.08 - sway * 0.26, 0.20 + w * 0.55, 0.62 + sway * 0.13);
+        this.arm("R", -0.08 + sway * 0.26, 0.20 + w * 0.55, 0.62 - sway * 0.13);
+        this.set("spine", 0.06 * w, 0, -sway * 0.045);
+        this.set("chest", 0.04 * w, sway * 0.08);
+        this.set("head", -0.08 * w, -sway * 0.06);
+        yaw = h.yaw ?? 0.72; rate = 45; break; }
+
       case "run": {
         const k = clamp(v / 5.7, 0.35, 1.15);
         this.leg("L", S * 0.95 * k + 0.12, max(0, -Co) * 1.45 * k + 0.12, 0, S * -0.25); this.leg("R", -S * 0.95 * k + 0.12, max(0, Co) * 1.45 * k + 0.12, 0, S * 0.25);

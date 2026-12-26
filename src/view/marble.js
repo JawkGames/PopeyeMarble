@@ -1,4 +1,4 @@
-import {T} from "./core.js";import {Hero} from "./hero.js";import {BALL_R,hazardPos} from "../sim/levels.js";import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
+import {T} from "./core.js";import {advanceRide} from "./ride-gait.js";import {Hero} from "./hero.js";import {BALL_R,hazardPos} from "../sim/levels.js";import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
 const G={box:new T.BoxGeometry(1,1,1),bevel:new RoundedBoxGeometry(1,1,1,3,.045),ball:new T.SphereGeometry(1,28,20),cyl:new T.CylinderGeometry(1,1,1,16),cone:new T.ConeGeometry(1,1,12),ring:new T.TorusGeometry(1,.09,8,24)};
 const M=(c,r=.65,m=.15)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});const rnd=s=>()=>((s=Math.imul(s,1664525)+1013904223|0)>>>0)/4294967296;
 function part(g,m,p,x,y,z,sx=1,sy=1,sz=1){const a=new T.Mesh(G[g]||g,m);a.position.set(x,y,z);a.scale.set(sx,sy,sz);a.castShadow=true;a.receiveShadow=true;p.add(a);return a}
@@ -34,12 +34,16 @@ this.pos=new T.Vector3();this.quality=2;this.clock=0;this.frames=0;this.fpsTime=
   else if(th.kind==="forge"){for(let j=0;j<2;j++){part("cyl",metal,g,x+j,-.3,z,.4,3.7,.4);part("cyl",trim,g,x+j,1.55,z,.5,.18,.5)}}
   else{part("box",metal,g,x,-.6,z,.3,4,.3);part("box",trim,g,x+.7,1.4,z,2,.2,.2);part("cyl",metal,g,x+1.7,.4,z,.035,2,.035)}
  }
- this.pos.set(run.p.x,0,run.p.z-2);this.sync(0,run);this.render(0,run)
+ this.ride={phase:0,weight:0};this.lastDistance=run.distance;this.pos.set(run.p.x,0,run.p.z-2);this.sync(0,run);this.render(0,run)
  }
  equip(id){this.hero.wear(id)}
  sync(dt,run){const p=run.p,l=run.level;this.clock+=dt;
-  this.ball.position.set(p.x,p.y,p.z);const sp=Math.hypot(p.vx,p.vz);if(dt&&sp>.02){let axis=new T.Vector3(p.vz,0,-p.vx).normalize();this.ball.rotateOnWorldAxis(axis,sp*dt/BALL_R)}this.shell.emissive.set(p.golden>0?0x39b582:0x000000);this.shell.emissiveIntensity=p.golden>0?.6:0;
-  this.hero.root.position.set(p.x,p.y+BALL_R-.03,p.z);this.hero.root.rotation.y=p.yaw-.72;this.hero.update(Math.max(.001,dt),{...p,dir:1,yaw:.72,vs:0,punch:0,combo:0},run.status==="won"?"win":p.fall?"fall":p.hurt?"hurt":"idle");this.hero.root.visible=true;
+  const traveled=Math.max(0,run.distance-this.lastDistance);this.lastDistance=run.distance;
+  this.ball.position.set(p.x,p.y,p.z);const sp=Math.hypot(p.vx,p.vz);if(traveled>0&&sp>.02){let axis=new T.Vector3(p.vz,0,-p.vx).normalize();this.ball.rotateOnWorldAxis(axis,traveled/BALL_R)}this.shell.emissive.set(p.golden>0?0x39b582:0x000000);this.shell.emissiveIntensity=p.golden>0?.6:0;
+  const riding=run.status==="play"&&!p.fall&&!p.hurt;
+  advanceRide(this.ride,traveled,dt,riding);
+  this.hero.root.position.set(p.x,p.y+BALL_R-.03,p.z);this.hero.root.rotation.y=p.yaw-.72;
+  this.hero.update(Math.max(.001,dt),{...p,dir:1,yaw:.72,vs:sp,punch:0,combo:0,ridePhase:this.ride.phase,rideWeight:this.ride.weight,ballRadius:BALL_R,riderScale:this.hero.root.scale.x},run.status==="won"?"win":p.fall?"fall":p.hurt?"hurt":"ride");this.hero.root.visible=true;
   for(let i=0;i<run.seals.length;i++){const v=this.sealObjects[i];v.visible=!run.seals[i].got;v.rotation.y+=dt*2;v.position.y=.72+.12*Math.sin(this.clock*4+i)}
   for(let i=0;i<run.pickups.length;i++){const o=this.coinObjects[i];o.visible=!run.pickups[i].got;o.rotation.z+=dt*2.5;o.position.y=.58+.08*Math.sin(this.clock*5+i)}
   l.hazards.forEach((h,i)=>{const q=hazardPos(h,run.time),v=this.hazards[i];v.position.set(q.x,0,q.z);v.rotation.z+=dt*1.8;});this.light.material=run.sealsGot===run.seals.length?this.green:this.red;this.waterTex.offset.y=this.clock*.007;
