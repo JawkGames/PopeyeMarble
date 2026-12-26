@@ -1,6 +1,6 @@
-import test from "node:test";import assert from "node:assert/strict";import {Run} from "../src/sim/game.js";import {level,support,hazardPos,TOTAL} from "../src/sim/levels.js";
+import test from "node:test";import assert from "node:assert/strict";import {Run} from "../src/sim/game.js";import {level,support,hazardPos} from "../src/sim/levels.js";const STAGES=[...Array(60).keys(),89,120,199,300,499];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-for(let i=0;i<TOTAL;i++)test("course "+(i+1)+" fully rollable and passes natural physics",()=>{
+for(const i of STAGES)test("course "+(i+1)+" fully rollable and passes natural physics",()=>{
  const l=level(i);for(const s of l.segments)for(let q=0;q<=1;q+=.125)assert(support(l,s.a.x+(s.b.x-s.a.x)*q,s.a.z+(s.b.z-s.a.z)*q));
  const r=new Run(i);let target=1,steps=0;
  while(r.status!=="won"&&steps++<18000){

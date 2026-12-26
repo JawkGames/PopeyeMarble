@@ -2,7 +2,7 @@
 import { T } from "./core.js";
 import { clay } from "./clay.js";
 import { head, model, skinned } from "./models.js";
-import { OUTFITS } from "../config.js";
+import { SUITS, DYES } from "../config.js";
 import { rideFoot } from "./ride-gait.js";
 import { sin, cos, abs, max, min, clamp, PI, TAU, smooth, mix } from "../sim/util.js";
 
@@ -31,10 +31,12 @@ export class Hero {
     this.t = 0; this.phase = 0; this.yaw = 1; this.spin = 0; this.grow = [1, 1]; this.blink = 2;
     this.wear(outfit);
   }
-  wear(id) {
-    const o = OUTFITS.find((x) => x.id === id) || OUTFITS[0]; if (this.outfit === o.id) return; this.outfit = o.id;
-    o.c.forEach((c, i) => this.mat.userData.uni.uSlot.value[i + 1].set(c));
-    if (this.hat) this.skull.remove(this.hat); this.hat = model("hat_" + o.hat, this.mat); this.skull.add(this.hat); this.pipe.visible = o.hat !== "helmet";
+  /** look = [suit, dye, ...]: the dye recolours the shirt of any suit. */
+  wear(look) {
+    const [si = 0, di = 0] = Array.isArray(look) ? look : [0, 0], o = SUITS[si] || SUITS[0], key = si + "-" + di; if (this.outfit === key) return; this.outfit = key;
+    o.c.forEach((c, i) => this.mat.userData.uni.uSlot.value[i + 1].set(i === 0 && DYES[di]?.c ? DYES[di].c : c));
+    if (this.hatName !== o.hat) { if (this.hat) this.skull.remove(this.hat); this.hat = model("hat_" + o.hat, this.mat); this.skull.add(this.hat); this.hatName = o.hat; }
+    this.pipe.visible = o.hat !== "helmet";
   }
   /** Joint target: Euler for shoulders, hips, spine; a single bend angle for elbows and knees. */
   set(b, x = 0, y = 0, z = 0) { this.pose[b].setFromEuler(E.set(x, y, z)); }

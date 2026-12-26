@@ -16,6 +16,7 @@ export async function initAds(){if(!live())return;try{
  await AdMob.addListener(R.Dismissed,()=>finish("rewarded",granted));await AdMob.addListener(R.FailedToShow,()=>finish("rewarded",false));
  await AdMob.addListener(RI.Rewarded,()=>{if(pending?.kind==="rewardedInterstitial")granted=true});await AdMob.addListener(RI.Dismissed,()=>finish("rewardedInterstitial",granted));await AdMob.addListener(RI.FailedToShow,()=>finish("rewardedInterstitial",false));load("rewarded");load("interstitial");load("rewardedInterstitial");
  }catch{consentAllowed=false;}}
+export const privacyAvailable=()=>live()&&consentAllowed;
 export const privacy=async()=>{if(live())try{await AdMob.showPrivacyOptionsForm();}catch{}};
 export const available=(kind)=>native?Boolean(ready[kind]):true;
 export const busy=()=>!!pending;
