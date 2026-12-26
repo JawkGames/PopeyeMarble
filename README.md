@@ -36,3 +36,10 @@ Serve web/index.html over static HTTP, or open the standalone HTML file offline.
 - **Beceriler (`SKILLS`):** ekstra kalp, altın mıknatısı, ıspanak deposu, tutuş, ek süre, kalkan. Her seviye altınla veya 3 ödüllü reklamla. Eski kalp yükseltmesi otomatik "Ekstra kalp" becerisine taşınır.
 - **Reklam:** Şans Sandığı (günde 1 ücretsiz + 6 reklamlı açma; altın, eşya/beceri ilerlemesi, nadiren tam eşya), kazanınca ×2 altın (ödüllü geçiş), duraklatmada +1 ıspanak (bölümde 1), kaybedince devam. Geçiş reklamı kuralları değişmedi (`AD_RULES`).
 - Yeni yazılar 16 dilde `src/i18n2.js`; kostüm adları yok, kutucuk simgeleri kullanılır.
+
+## v1.1.1 (2026-12-26)
+- Yükleme ekranı: tam ekran oyun görüntüsü `web/assets/loading.webp` siyah-beyazdan soldan sağa renklenir, sonra ana sayfa açılır. Görüntü `tools/loading-shot.mjs` ile CI'da çekilir (`.github/workflows/shot.yml`, sonuç `shot` dalında).
+- Ana sayfada çerçeveli kapak yok; oyun adı yazıyla (POPEYE / MARBLE).
+- Oyunda puan gösterilmez (altın ve mühür yeter). Üstte bölüm + süre, altında "MÜHÜR ◆ x/3".
+- Üst banner: 4. bölümden itibaren (3 bölüm geçilince) oyun, duraklatma ve sonuç ekranlarında; menülerde yok. Birimler: Android `ca-app-pub-7983529419004158/7241888002`, iOS `ca-app-pub-7983529419004158/3358483318`. HUD `--banner` yüksekliği kadar aşağı kayar. Tarayıcıda yerine "WEB TEST • BANNER" şeridi görünür.
+- Telefonda klavye ipucu gizli.

@@ -52,7 +52,7 @@ export class MarbleView{
   this.hazards=l.hazards.map(h=>{const a=new T.Group(),q=hazardPos(h,run.time);a.position.set(q.x,h.r,q.z);g.add(a);const b=part("ball",h.kind==="guardian"?boss:bumper,a,0,0,0,h.r,h.r,h.r);a.userData={ball:b,last:q};
    if(h.kind==="guardian"){const face=new T.Group();a.add(face);for(const s of [-1,1]){part("ball",white,face,s*.26,.18,h.r*.86,.17,.17,.08);part("ball",dark,face,s*.26,.18,h.r*.93,.08,.08,.04)}part("cyl",gold,face,0,h.r+.05,0,.35,.16,.35);a.userData.face=face}return a});
   // Scenery: buoys, crates, barrels, palms and a lighthouse beside the route.
-  for(let j=0;j<l.route.length-1;j++){const s=l.route[j],side=(j%2?-1:1),x=s.x+side*(w/2+2.4+R()*1.8),z=s.z-1.2;
+  for(let j=0;j<l.route.length-1;j++){const s=l.route[j],side=(j%2?-1:1),x=s.x+side*(w/2+3.6+R()*1.6),z=s.z-1.2;
    const isl=part("bevel",sand,g,x,-2.9,z,3.4,.9,2.8);isl.castShadow=false;
    const r=R();if(kind==="jungle"||kind==="wood"&&r<.5){for(let k=0;k<2;k++){const px=x+(k-.5)*1.2,pz=z+(R()-.5);part("cyl",trunk,g,px,-1.3,pz,.12,2.6,.12);for(let f=0;f<6;f++){const a=part("cone",leaf,g,px+Math.sin(f)*.45,0,pz+Math.cos(f)*.45,.2,1.1,.32);a.rotation.z=Math.sin(f)*1.3;a.rotation.x=Math.cos(f)*1.3}}}
    else if(kind==="ice"){for(let k=0;k<3;k++)part("cone",white,g,x+(R()-.5)*2,-1.7+k*.15,z+(R()-.5)*1.6,.6,1.5+k*.4,.7)}

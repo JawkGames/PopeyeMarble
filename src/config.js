@@ -1,5 +1,5 @@
-export const VERSION="1.1.0",APP_ID="com.jawk.popeyemarble";
-export const ADS={"android":{"app":"ca-app-pub-7983529419004158~2849091700","interstitial":"ca-app-pub-7983529419004158/2427942386","rewarded":"ca-app-pub-7983529419004158/8153389279","rewardedInterstitial":"ca-app-pub-7983529419004158/8989481304"},"ios":{"app":"ca-app-pub-7983529419004158~5199922872","interstitial":"ca-app-pub-7983529419004158/6043753767","rewarded":"ca-app-pub-7983529419004158/2424072950","rewardedInterstitial":"ca-app-pub-7983529419004158/6648735917"}};
+export const VERSION="1.1.1",APP_ID="com.jawk.popeyemarble";
+export const ADS={"android":{"app":"ca-app-pub-7983529419004158~2849091700","interstitial":"ca-app-pub-7983529419004158/2427942386","rewarded":"ca-app-pub-7983529419004158/8153389279","rewardedInterstitial":"ca-app-pub-7983529419004158/8989481304","banner":"ca-app-pub-7983529419004158/7241888002"},"ios":{"app":"ca-app-pub-7983529419004158~5199922872","interstitial":"ca-app-pub-7983529419004158/6043753767","rewarded":"ca-app-pub-7983529419004158/2424072950","rewardedInterstitial":"ca-app-pub-7983529419004158/6648735917","banner":"ca-app-pub-7983529419004158/3358483318"}};
 export const AD_RULES={gap:110,quiet:60,freeStages:2};
 // Wardrobe, one data table per tab. cost > 0: coins (or ad watches), cost < 0: only |cost| ad watches.
 // Suits: Popeye Road's six suits + Marble's Dock Keeper and Engineer + two new ones. c = shirt, scarf, pants, boots, hat.

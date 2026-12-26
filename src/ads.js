@@ -1,5 +1,5 @@
 import {Capacitor} from "@capacitor/core";
-import {AdMob,InterstitialAdPluginEvents as I,RewardAdPluginEvents as R,RewardInterstitialAdPluginEvents as RI} from "@capacitor-community/admob";
+import {AdMob,InterstitialAdPluginEvents as I,RewardAdPluginEvents as R,RewardInterstitialAdPluginEvents as RI,BannerAdPluginEvents as B,BannerAdSize,BannerAdPosition} from "@capacitor-community/admob";
 import {ADS,AD_RULES} from "./config.js";
 import {audioDuck} from "./audio.js";
 const native=Capacitor.isNativePlatform(),platform=Capacitor.getPlatform(),ids=ADS[platform],test=new URLSearchParams(location.search).has("testads");
@@ -15,6 +15,7 @@ export async function initAds(){if(!live())return;try{
  await AdMob.addListener(R.Rewarded,()=>{if(pending?.kind==="rewarded")granted=true});
  await AdMob.addListener(R.Dismissed,()=>finish("rewarded",granted));await AdMob.addListener(R.FailedToShow,()=>finish("rewarded",false));
  await AdMob.addListener(RI.Rewarded,()=>{if(pending?.kind==="rewardedInterstitial")granted=true});await AdMob.addListener(RI.Dismissed,()=>finish("rewardedInterstitial",granted));await AdMob.addListener(RI.FailedToShow,()=>finish("rewardedInterstitial",false));load("rewarded");load("interstitial");load("rewardedInterstitial");
+ await AdMob.addListener(B.SizeChanged,i=>bannerHeight(bannerWant?(i?.height||0):0));applyBanner();
  }catch{consentAllowed=false;}}
 export const privacyAvailable=()=>live()&&consentAllowed;
 export const privacy=async()=>{if(live())try{await AdMob.showPrivacyOptionsForm();}catch{}};
@@ -24,3 +25,13 @@ export function show(kind,cb){if(pending)return cb(false);if(!available(kind))re
  if(!native){const a=document.createElement("div");a.id="ad-overlay";a.innerHTML='<div><small>WEB TEST • NO REAL AD</small><h2>'+ (kind!=="interstitial"?"Rewarded video":"Interstitial")+'</h2><div class="ad-progress"></div><button id="ad-close">Cancel</button></div>';document.body.append(a);let done=false;const close=(b)=>{if(done)return;done=true;clearTimeout(t);a.remove();finish(kind,b)};let t=setTimeout(()=>close(true),1300);document.getElementById("ad-close").onclick=()=>close(false);return;}
  ready[kind]=false;const p=kind==="rewarded"?AdMob.showRewardVideoAd({adId:ids.rewarded}):kind==="rewardedInterstitial"?AdMob.showRewardInterstitialAd({adId:ids.rewardedInterstitial}):AdMob.showInterstitial({adId:ids.interstitial});p.catch(()=>finish(kind,false));}
 export function between(cleared,cb){const n=performance.now();if(cleared<AD_RULES.freeStages||n-lastShown<AD_RULES.gap*1000||n-lastReward<AD_RULES.quiet*1000||!available("interstitial"))return cb();show("interstitial",()=>cb());}
+
+// Top banner during play (from stage 4 on). The HUD moves down by --banner so nothing overlaps it.
+let bannerWant=false,bannerShown=false,bannerBusy=false;
+function bannerHeight(h){document.documentElement.style.setProperty("--banner",Math.max(0,Math.round(h))+"px");dispatchEvent(new Event("resize"))}
+async function applyBanner(){
+ if(!native){let el=document.getElementById("banner-test");if(bannerWant&&!el){el=document.createElement("div");el.id="banner-test";el.textContent="WEB TEST • BANNER";document.body.append(el)}if(!bannerWant)el?.remove();bannerHeight(bannerWant?50:0);return}
+ if(!initialized||!consentAllowed||!ids?.banner||bannerBusy)return;bannerBusy=true;const want=bannerWant;
+ try{if(want){if(!bannerShown){await AdMob.showBanner({adId:ids.banner,adSize:BannerAdSize.ADAPTIVE_BANNER,position:BannerAdPosition.TOP_CENTER,margin:0,isTesting:test,npa:true});bannerShown=true}else await AdMob.resumeBanner()}else if(bannerShown){await AdMob.hideBanner();bannerHeight(0)}}catch{bannerHeight(0)}
+ bannerBusy=false;if(want!==bannerWant)applyBanner()}
+export function banner(on){on=!!on;if(on===bannerWant)return;bannerWant=on;applyBanner()}

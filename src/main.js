@@ -29,13 +29,13 @@ const toast=t=>{$("toast").textContent=t;$("toast").classList.add("on");toastUnt
 const worldName=w=>{const i=WORLDS.indexOf(w);return (i>=0&&lang().worlds?.[i])||w?.en||""};
 const chestReady=()=>{const c=chestDay();return !c.free||c.spins<CHEST.adSpins};
 function setState(s,html=""){state=s;const play=s==="playing";screen.hidden=play;hud.hidden=!play;controls.hidden=!play;hint.hidden=!play;document.body.dataset.mode=s;screen.dir=RTL.has(SAVE.language)?"rtl":"ltr";screen.innerHTML=html;
- if(view)view.setMode(["home","shop","skills","chest","levels","language","help"].includes(s)?"show":"play",s==="shop"?-.95:s==="home"?-.3:0);
+ ads.banner(["playing","pause","won","lost"].includes(s)&&SAVE.open>=3);if(view)view.setMode(["home","shop","skills","chest","levels","language","help"].includes(s)?"show":"play",s==="shop"?-.95:s==="home"?-.3:0);
  if(typeof down!=="undefined"){down.clear();stick={x:0,z:0};braking=false;}}
 // ---------- Screens ----------
 function stageRun(i){return new Run(i,{hearts:3+skill("heart"),magnet:skill("magnet"),power:1+skill("spinach"),grip:skill("grip"),time:skill("time")*6,shield:skill("shield")})}
 function menuScene(){if(!run||run.index!==SAVE.open||run.time>0){run=stageRun(SAVE.open);view.build(run)}view.equip(SAVE.look)}
 function home(){menuScene();const dot=chestReady()?'<b class="dot"></b>':"";
- setState("home",topbar(speaker())+'<img class="logo" src="assets/cover.webp" alt="Popeye Marble"><div id="dock">'+
+ setState("home",topbar(speaker())+'<h1 id="title" dir="ltr"><span class="t1">POPEYE</span><span class="t2">MARBLE</span><small>HARBOR ROLL</small></h1><div id="dock">'+
   btn("levels",icon("medal")+' '+tx("stage")+' '+(SAVE.open+1)+'<i></i>★ '+totalStars(),"medal")+
   btn("play",icon("play")+tx("play"),"green play")+
   '<nav>'+btn("shop",icon("shop")+'<span>'+tx("wardrobe")+'</span>',"navbtn")+btn("skills",icon("bolt")+'<span>'+tx("skills")+'</span>',"navbtn")+btn("chest",icon("gift")+'<span>'+tx("chest")+'</span>'+dot,"navbtn gold"+(dot?" glow":""))+round("language","lang",tx("language"))+'</nav><small class="ver">v'+VERSION+'</small></div>')}
@@ -62,7 +62,7 @@ function how(back="language"){menuScene();setState("help",topbar('')+panel(tx("h
 function start(i){if(!Number.isInteger(i)||i<0||i>SAVE.open)return;audioStart();audioMode(SAVE.audio);currentIndex=i;awarded=false;doubled=false;spinachAd=false;run=stageRun(i);view.build(run);view.equip(SAVE.look);setState("playing");toast(worldName(run.level.theme)+" · "+tx("stage")+" "+(i+1));syncHud(true)}
 function pause(){if(state!=="playing")return;const offer=!spinachAd&&ads.available("rewarded")?'<article><strong>'+tx("spinach")+'</strong><nav>'+adBtn("spinachAd",tx("spinachAd"),"green")+'</nav></article>':"";
  setState("pause",panel(tx("pause"),btn("resume",icon("play")+tx("resume"),"green")+offer+'<nav>'+round("home","home",tx("home"))+'<div>'+speaker()+'</div>'+round("retry","retry",tx("restart"))+'</nav>',"pausep","resume"))}
-function summary(){return '<div class="summary"><b>'+tx("score")+'<em>'+run.score+'</em></b><b>'+tx("stage")+'<em>'+(run.index+1)+'</em></b><b>'+COIN+'<em>+'+(run.coins*(doubled?2:1))+'</em></b></div>'}
+function summary(){return '<div class="summary"><b>'+tx("paint")+'<em>◆ '+run.sealsGot+'/'+run.seals.length+'</em></b><b>'+tx("stage")+'<em>'+(run.index+1)+'</em></b><b>'+COIN+'<em>+'+(run.coins*(doubled?2:1))+'</em></b></div>'}
 let record=false;
 function finish(){if(state!=="playing")return;cue(run.status==="won"?"win":"lost");if(run.status==="won"&&!awarded){record=run.index===SAVE.open;win(currentIndex,run.score,run.stars(),run.coins);awarded=true}showResult()}
 function showResult(){
@@ -70,10 +70,10 @@ function showResult(){
   setState("won",panel(record?tx("record"):tx("victory"),'<div class="stars">'+starsTxt(run.stars())+'</div>'+summary()+(!doubled&&ads.available("rewardedInterstitial")?adBtn("double",'×2 '+money(run.coins),"gold"):"")+btn("next",tx("next")+icon("next"),"green")+'<nav>'+round("home","home",tx("home"))+btn("retry",icon("retry")+tx("retry"),"blue")+'</nav>',"results","home"))}
  else setState("lost",panel(tx("lost"),summary()+(run.continues<2&&ads.available("rewarded")?adBtn("reward",tx("reward"),"green"):"")+'<nav>'+round("home","home",tx("home"))+btn("retry",icon("retry")+tx("retry"),"blue")+'</nav>',"results","home"))}
 let hudStamp="";
-function syncHud(force){if(!run)return;const p=run.p,stamp=[run.score,Math.ceil(run.remaining),p.hearts,run.sealsGot,run.power,run.shield,SAVE.coins+run.coins].join();if(!force&&stamp===hudStamp)return;hudStamp=stamp;
- $("points").innerHTML=run.score.toLocaleString("en-US")+'<small>'+tx("stage")+' '+(run.index+1)+' · ⌛ '+Math.ceil(run.remaining)+'</small>';
+function syncHud(force){if(!run)return;const p=run.p,stamp=[Math.ceil(run.remaining),p.hearts,run.sealsGot,run.power,run.shield,SAVE.coins+run.coins].join();if(!force&&stamp===hudStamp)return;hudStamp=stamp;
+ $("points").innerHTML=tx("stage")+' '+(run.index+1)+'<small>⌛ '+Math.ceil(run.remaining)+'</small>';
  $("hearts").textContent="♥".repeat(Math.max(0,p.hearts))+"♡".repeat(Math.max(0,p.maxHearts-p.hearts))+(run.shield?" 🛡":"");
- $("seals").textContent="◆ "+run.sealsGot+"/"+run.seals.length+(run.level.boss?" · "+tx("boss"):"");
+ $("seals").textContent=tx("paint")+" ◆ "+run.sealsGot+"/"+run.seals.length+(run.level.boss?" · "+tx("boss"):"");
  $("hud-coins").innerHTML=COIN+" "+(SAVE.coins+run.coins);$("power-num").textContent=run.power;$("power").disabled=!run.power;$("power-text").textContent=tx("spinach");$("brake").textContent=tx("brake");hint.textContent=tx("hint")}
 function power(){if(state==="playing"&&run.boost()){cue("power");toast(tx("power"));syncHud()}}
 // ---------- Wardrobe, skills and chest rules ----------
