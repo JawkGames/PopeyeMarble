@@ -16,4 +16,4 @@
 #jawk-fullscreen[aria-pressed="true"]{background:linear-gradient(#527e84,#28745c)}
 #jawk-fullscreen:focus-visible{outline:2px solid #fff8ad;outline-offset:2px}
 .jawk-native #jawk-fullscreen{display:none!important}
-.jawk-language-list{display:grid;gap:9px}.jawk-language-list button{min-height:44px}
+.jawk-language-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jawk-language-list button{min-height:44px;margin:0;padding-left:6px;padding-right:6px;font-size:.92em}
